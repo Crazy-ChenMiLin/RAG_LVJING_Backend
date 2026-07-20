@@ -1,0 +1,22 @@
+target/
+*.class
+*.jar
+*.war
+*.log
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# 本地环境配置（含密钥）
+.env
+application-local.yml
+
+# 上传文件存储
+data/
+
+# OS
+.DS_Store
+Thumbs.db
