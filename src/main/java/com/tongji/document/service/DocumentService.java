@@ -8,7 +8,7 @@ import com.tongji.document.mapper.DocumentChunkMapper;
 import com.tongji.document.mapper.DocumentMapper;
 import com.tongji.document.model.DocumentEntity;
 import com.tongji.document.model.DocumentStatus;
-import com.tongji.document.service.impl.DocumentParseService;
+import com.tongji.document.service.impl.AsyncDocumentParseRunner;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
@@ -28,7 +28,7 @@ public class DocumentService {
     private final DocumentMapper documentMapper;
     private final DocumentChunkMapper chunkMapper;
     private final FileStorageService fileStorageService;
-    private final DocumentParseService parseService;
+    private final AsyncDocumentParseRunner parseRunner;
 
     private static final long MAX_FILE_SIZE = 50 * 1024 * 1024L; // 50MB
     private static final byte[] PDF_HEADER = new byte[]{'%', 'P', 'D', 'F', '-'};
@@ -78,7 +78,7 @@ public class DocumentService {
         documentMapper.insert(entity);
 
         // 3. 异步解析
-        parseService.parseAsync(documentId);
+        parseRunner.run(documentId);
         log.info("Document uploaded: id={} name={}", documentId, name);
 
         return DocumentResponse.from(entity);
@@ -130,7 +130,7 @@ public class DocumentService {
         documentMapper.updateStatus(documentId, DocumentStatus.PARSING.name(), null);
 
         // 4. 重新异步解析
-        parseService.parseAsync(documentId);
+        parseRunner.run(documentId);
         log.info("Retry parse started: documentId={}", documentId);
 
         entity.setStatus(DocumentStatus.PARSING);
