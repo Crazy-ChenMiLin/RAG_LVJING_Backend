@@ -25,6 +25,14 @@ spring:
       schema-locations: classpath:db/schema.sql
 
   ai:
+    model:
+      chat: openai
+      embedding: openai
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
     openai:
       chat:
         base-url: https://ai-gw.juanji.site
